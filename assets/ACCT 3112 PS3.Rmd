@@ -1,0 +1,147 @@
+---
+title: "Problem Set 3"
+subtitle: "ACCT 3112 Accounting Data Management and Analytics"
+author: "Chow Yat Chi"
+date: "Due: 4/10/2026 11:59pm"
+output: pdf_document
+header-includes:
+    - \usepackage[labelformat=empty]{caption}
+urlcolor: 'blue'
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(tidyverse)
+library(babynames)
+library(kableExtra)
+bn <- babynames
+## add any other packages here
+```
+
+**Q1: nth most popular name per nth decade and by sex**
+
+```{r}
+nmsbydecade <- bn |> 
+  mutate(decade = year %/% 10) |> 
+  mutate(period = paste0(min(year), "-", max(year)), .by = decade) |>
+  mutate(no_of_period = decade - 187) |> 
+  summarize(total = sum(n), .by = c(period, no_of_period, sex, name)) |> 
+  mutate(percent = total / sum(total), .by = c(period,sex)) |>
+  arrange(no_of_period, sex, desc(total)) |> 
+  mutate(rankings = row_number(), .by = c(no_of_period,sex)) |> 
+  filter(rankings == no_of_period)
+
+
+tbl <- nmsbydecade |> 
+  pivot_wider(id_cols = period, names_from = sex, values_from = c(name, total, percent)) |> 
+  select(period, contains('_F'), contains("_M"))  
+
+  kable(tbl, col.names = c('Period',rep(c('Name','Total','Percent'), times = 2)), 
+        format = 'latex', 
+        booktabs = TRUE, 
+        linesep = '', 
+        format.args = list(big.mark = ','), 
+        digits = 3, 
+        caption = 'Table 1: $n^{th}$ most popular names for the $n^{th}$ 
+        decade and by sex, with totals and percent by sex') |> 
+  kableExtra::add_header_above(c('', 'Female' = 3, 'Male' = 3)) |> 
+  kableExtra::kable_styling(position ='center', latex_options = "HOLD_position")
+
+
+
+  
+
+```
+
+
+
+
+
+**Q2: pivot_longer**
+
+```{r}
+tblq2 <- tbl |> 
+  pivot_longer(cols = -period, names_to = c(".value","sex"), names_sep = "_")  
+kable(tblq2, col.names = c('Period','Sex','Name','Total','Percent'), 
+        format = 'latex', 
+        booktabs = TRUE, 
+        linesep = '', 
+        format.args = list(big.mark = ','), 
+        digits = 3, 
+        caption = '$n^{th}$ most popular names for the $n^{th}$ 
+        decade and by sex, with totals and percent by sex') |> 
+  kableExtra::kable_styling(position ='center', latex_options = "HOLD_position")
+
+```
+
+
+
+
+
+**Q3a: Names occurring every year: mostly male or female? (with pivot_wider)**
+
+```{r}
+number_of_years <- n_distinct(bn$year)
+every_year <- bn |> 
+  summarize(total = n(), .by = name) |> 
+  filter(total == number_of_years * 2) 
+
+per_year <- bn |> 
+  filter(name %in% every_year$name) |> 
+  arrange(name,year,sex) |> 
+  pivot_wider(id_cols = c(name,year), names_from = sex, values_from = n) |> 
+  summarize(years_female_more = sum(F > M), .by = name)
+  
+bn_every_years <- bn |> 
+    filter(name %in% every_year$name) |> 
+    summarize(total = sum(n), .by = c(sex,name)) |> 
+    arrange(name,sex) |> 
+    pivot_wider(id_cols = name, names_from = sex, values_from = total) |> 
+    mutate(Total = F + M) |> 
+    left_join(per_year, by = "name") |> 
+    arrange(desc(Total)) |> 
+    select(name, F, M, Total, `Years F > M` = years_female_more)  
+    
+kable(bn_every_years, col.names = c('name','F','M','Total','Years F > M'), 
+        format = 'latex', 
+        booktabs = TRUE, 
+        linesep = '',
+        digits = 3,
+        format.args = list(big.mark = ','), 
+        caption = 'Table 2: The names that appear every year for both males and
+females, with a comparison of relative popularity.') |> 
+  kableExtra::kable_styling(position ='center', latex_options = "HOLD_position")
+```
+
+
+
+
+
+
+**Q3b: Names occurring every year: mostly male or female? (without pivot_wider)**
+
+```{r}
+number_of_years <- n_distinct(bn$year)
+every_year <- bn |> 
+  summarize(total = n(), .by = name) |> 
+  filter(total == number_of_years * 2) 
+
+per_year2 <- bn |> 
+  filter(name %in% every_year$name) |>
+  summarize(F = sum(n[sex == "F"]), M = sum(n[sex == "M"]), 'Years F > M' = sum(n[sex == "F"] > n[sex == "M"]), .by = name) |> 
+  mutate(Total = F + M) |> 
+  select('name','F','M','Total','Years F > M') |> 
+  arrange(desc(Total))  
+kable(per_year2, col.names = c('name','F','M','Total','Years F > M'), 
+        format = 'latex', 
+        booktabs = TRUE, 
+        linesep = '',
+        digits = 3,
+        format.args = list(big.mark = ','), 
+        caption = 'Table 2: The names that appear every year for both males and
+females, with a comparison of relative popularity.') |> 
+  kableExtra::kable_styling(position ='center', latex_options = "HOLD_position")
+
+```
+
