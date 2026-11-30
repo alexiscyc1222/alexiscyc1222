@@ -12,10 +12,10 @@ I'm **Chow Yat Chi**, a fourth-year BBA student in Accounting and Finance at the
 
 ### Featured Projects
 
-- **[Analyzing Congressional Trading](https://github.com/alexiscyc1222/your-repo-name)**  
+- **[Analyzing Congressional Trading](https://github.com/alexiscyc1222/Analyzing Congressional Trading)**  
   Examining whether members of Congress outperform the market using public trade disclosures.
 
-- **[U.S. Baby Names Analysis](https://github.com/alexiscyc1222/your-repo-name)**  
+- **[U.S. Baby Names Analysis](https://github.com/alexiscyc1222/U.S. Baby Names Analysis)**  
   Exploring historical naming patterns and popularity trends from 1880–2017.
 
 ---
